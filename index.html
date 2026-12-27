@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Item 18: Kitchen UI, Vanta & React Bits, Hue DESIGN.md</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1>Tactile &amp; Motion UI Lab</h1>
+          <p class="subtitle">Item 18: Kitchen UI (DeO7DugISSR), Vanta &amp; React Bits (Dej3oaeqrry), Hue &amp; DESIGN.md (DfF8VO_IUGR)</p>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <nav class="tab-bar" role="tablist" aria-label="Studio sections">
+          <button class="tab-btn is-active" role="tab" aria-selected="true" data-tab="kitchen">Kitchen UI</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="motion">Vanta &amp; React Bits</button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-tab="hue">Hue &amp; DESIGN.md</button>
+        </nav>
+        <button id="soundToggle" class="icon-pill" type="button" aria-pressed="true" title="Toggle mechanical and synth audio">
+          <span class="pill-led on"></span>
+          <span>Audio on</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- TAB 1: KITCHEN UI (PHYSICAL OBJECTS) -->
+      <section class="panel is-active" id="panel-kitchen" role="tabpanel">
+        <div class="panel-intro">
+          <div>
+            <h2>Physical-object components</h2>
+            <p>Tactile micro-interactions modeled after real hardware: turning cassette reels, a line-by-line thermal receipt printer, a hold-to-confirm safety switch, and a knurled aluminum rotary dial.</p>
+          </div>
+          <span class="badge">Inspired by Kitchen UI (DeO7DugISSR)</span>
+        </div>
+
+        <div class="kitchen-grid">
+          <!-- 1. CASSETTE DECK -->
+          <article class="card cassette-card">
+            <div class="card-head">
+              <div>
+                <h3>Cassette deck</h3>
+                <p>Click Play, FF, REW, or Flip Side. Reels spin at tape speed with live Web Audio synth and LED VU meters.</p>
+              </div>
+              <span class="mono-tag" id="tapeCounter">00:00</span>
+            </div>
+
+            <div class="cassette-shell" id="cassetteShell" data-side="A">
+              <div class="screw tl"></div>
+              <div class="screw tr"></div>
+              <div class="screw bl"></div>
+              <div class="screw br"></div>
+
+              <div class="cassette-label">
+                <div class="label-top">
+                  <span class="label-brand">KITCHEN CHROME C-60</span>
+                  <span class="label-side" id="tapeSideBadge">SIDE A</span>
+                </div>
+                <div class="label-title" id="tapeTrackTitle">01. Late Night Lo-Fi Study</div>
+                <div class="label-meta">
+                  <span>TYPE II CrO2</span>
+                  <span>70us EQ</span>
+                  <span>HIGH BIAS</span>
+                </div>
+              </div>
+
+              <div class="cassette-window">
+                <div class="reel-hub left-hub">
+                  <div class="tape-pack" id="leftPack"></div>
+                  <div class="reel-spinner" id="leftReel">
+                    <span></span><span></span><span></span>
+                  </div>
+                </div>
+                <div class="tape-bridge">
+                  <div class="tape-ribbon"></div>
+                  <div class="vu-strip" id="vuStrip" aria-label="Audio level meter">
+                    <span class="vu-seg"></span><span class="vu-seg"></span><span class="vu-seg"></span>
+                    <span class="vu-seg"></span><span class="vu-seg"></span><span class="vu-seg"></span>
+                    <span class="vu-seg"></span><span class="vu-seg"></span>
+                  </div>
+                </div>
+                <div class="reel-hub right-hub">
+                  <div class="tape-pack" id="rightPack"></div>
+                  <div class="reel-spinner" id="rightReel">
+                    <span></span><span></span><span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cassette-footer">
+                <div class="guide-hole"></div>
+                <div class="capstan-slot"></div>
+                <div class="guide-hole"></div>
+              </div>
+            </div>
+
+            <div class="transport-bar">
+              <button class="mech-btn" id="btnRew" type="button" title="Rewind">REW</button>
+              <button class="mech-btn primary-mech" id="btnPlay" type="button" title="Play or pause">PLAY</button>
+              <button class="mech-btn" id="btnFf" type="button" title="Fast forward">FF</button>
+              <button class="mech-btn" id="btnStop" type="button" title="Stop">STOP</button>
+              <button class="mech-btn" id="btnFlip" type="button" title="Flip cassette side">FLIP A/B</button>
+            </div>
+          </article>
+
+          <!-- 2. THERMAL RECEIPT CHECKOUT -->
+          <article class="card receipt-card">
+            <div class="card-head">
+              <div>
+                <h3>Thermal receipt checkout</h3>
+                <p>Adjust quantities, pay, and watch the printer feed out an itemized receipt line-by-line. Click tear off when done.</p>
+              </div>
+              <span class="mono-tag" id="orderStatus">READY</span>
+            </div>
+
+            <div class="checkout-layout">
+              <div class="cart-pane">
+                <ul class="cart-list" id="cartList">
+                  <li data-id="espresso" data-price="4.50">
+                    <div>
+                      <strong>Double Espresso</strong>
+                      <span class="item-price">$4.50</span>
+                    </div>
+                    <div class="qty-ctrl">
+                      <button type="button" class="qty-btn" data-delta="-1">-</button>
+                      <span class="qty-val">2</span>
+                      <button type="button" class="qty-btn" data-delta="1">+</button>
+                    </div>
+                  </li>
+                  <li data-id="croissant" data-price="5.25">
+                    <div>
+                      <strong>Almond Croissant</strong>
+                      <span class="item-price">$5.25</span>
+                    </div>
+                    <div class="qty-ctrl">
+                      <button type="button" class="qty-btn" data-delta="-1">-</button>
+                      <span class="qty-val">1</span>
+                      <button type="button" class="qty-btn" data-delta="1">+</button>
+                    </div>
+                  </li>
+                  <li data-id="matcha" data-price="6.00">
+                    <div>
+                      <strong>Iced Uji Matcha</strong>
+                      <span class="item-price">$6.00</span>
+                    </div>
+                    <div class="qty-ctrl">
+                      <button type="button" class="qty-btn" data-delta="-1">-</button>
+                      <span class="qty-val">1</span>
+                      <button type="button" class="qty-btn" data-delta="1">+</button>
+                    </div>
+                  </li>
+                </ul>
+
+                <div class="cart-total-row">
+                  <span>Total (incl. 8% tax)</span>
+                  <strong id="cartTotal">$21.87</strong>
+                </div>
+
+                <div class="checkout-actions">
+                  <button class="action-btn primary" id="btnPayPrint" type="button">Pay &amp; print receipt</button>
+                  <button class="action-btn ghost" id="btnTearReceipt" type="button" disabled>Tear off</button>
+                </div>
+              </div>
+
+              <div class="printer-pane">
+                <div class="printer-slot">
+                  <span class="slot-led" id="printerLed"></span>
+                  <span class="slot-label">EPSON-T88 THERMAL</span>
+                </div>
+                <div class="receipt-chute">
+                  <div class="receipt-paper" id="receiptPaper" aria-live="polite">
+                    <div class="receipt-inner" id="receiptInner">
+                      <p class="receipt-placeholder">Press "Pay &amp; print receipt" to feed thermal paper.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 3. HOLD-TO-DELETE SAFETY SWITCH -->
+          <article class="card safety-card">
+            <div class="card-head">
+              <div>
+                <h3>Hold-to-confirm delete</h3>
+                <p>Prevents accidental destructive clicks. Press and hold for 1.6 seconds to arm and trigger; release early to cancel safely.</p>
+              </div>
+              <span class="mono-tag" id="deleteState">ARMED</span>
+            </div>
+
+            <div class="safety-stage">
+              <div class="target-file" id="targetFileCard">
+                <div class="file-icon">DB</div>
+                <div>
+                  <strong id="targetFileName">staging-snapshot-2026-12.sql</strong>
+                  <span id="targetFileMeta">418 MB · 14 tables · last backup 2h ago</span>
+                </div>
+              </div>
+
+              <div class="hold-wrap">
+                <button class="hold-btn" id="holdDeleteBtn" type="button">
+                  <span class="hold-fill" id="holdFill"></span>
+                  <span class="hold-label" id="holdLabel">Hold 1.6s to delete snapshot</span>
+                </button>
+                <button class="action-btn ghost" id="btnRestoreFile" type="button" hidden>Restore snapshot</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4. KNURLED ROTARY DETENT DIAL -->
+          <article class="card dial-card">
+            <div class="card-head">
+              <div>
+                <h3>Rotary detent dimmer</h3>
+                <p>Drag up/down or use arrow keys on the machined knob. Each 10% step clicks with a mechanical detent and adjusts master synth volume.</p>
+              </div>
+              <span class="mono-tag" id="dialReadout">70%</span>
+            </div>
+
+            <div class="dial-stage">
+              <div class="dial-ring" id="dialRing" role="slider" tabindex="0" aria-label="Master volume dial" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70">
+                <div class="dial-ticks" id="dialTicks"></div>
+                <div class="dial-knob" id="dialKnob">
+                  <span class="dial-notch"></span>
+                </div>
+              </div>
+              <div class="dial-meta">
+                <span>Master output</span>
+                <strong id="dialDb">-3.1 dB</strong>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: VANTA & REACT BITS STUDIO -->
+      <section class="panel" id="panel-motion" role="tabpanel">
+        <div class="panel-intro">
+          <div>
+            <h2>Vanta.js &amp; React Bits studio</h2>
+            <p>Live WebGL/Three.js interactive backgrounds plus copyable React Bits style motion primitives. Move your pointer across the canvas and cards.</p>
+          </div>
+          <span class="badge">Inspired by Vanta.js &amp; React Bits (Dej3oaeqrry)</span>
+        </div>
+
+        <div class="vanta-stage-card card">
+          <div class="vanta-toolbar">
+            <div class="preset-group" role="group" aria-label="Background shader preset">
+              <button class="seg-btn is-active" data-bg="net" type="button">Vanta Net</button>
+              <button class="seg-btn" data-bg="waves" type="button">Vanta Waves</button>
+              <button class="seg-btn" data-bg="aurora" type="button">React Bits Aurora</button>
+              <button class="seg-btn" data-bg="topo" type="button">React Bits Topography</button>
+            </div>
+
+            <div class="vanta-sliders">
+              <label class="slider-chip">
+                <span>Speed</span>
+                <input id="bgSpeed" type="range" min="0.2" max="2.4" step="0.1" value="1.0" />
+              </label>
+              <label class="slider-chip">
+                <span>Density</span>
+                <input id="bgDensity" type="range" min="0.5" max="1.8" step="0.1" value="1.0" />
+              </label>
+              <div class="swatch-row" aria-label="Shader palette">
+                <button class="swatch is-active" data-palette="cobalt" style="--sw:#3b82f6" title="Cobalt"></button>
+                <button class="swatch" data-palette="amber" style="--sw:#f59e0b" title="Amber"></button>
+                <button class="swatch" data-palette="emerald" style="--sw:#10b981" title="Emerald"></button>
+                <button class="swatch" data-palette="rose" style="--sw:#f43f5e" title="Rose"></button>
+              </div>
+              <button class="action-btn ghost small" id="btnCopyBgCode" type="button">Copy snippet</button>
+            </div>
+          </div>
+
+          <div class="vanta-viewport" id="vantaViewport">
+            <canvas id="vantaCanvas"></canvas>
+            <div class="vanta-overlay">
+              <span class="overlay-kicker" id="bgKicker">THREE.JS SPATIAL CONSTELLATION</span>
+              <h3 class="overlay-title" id="bgTitle">Vanta Net</h3>
+              <p class="overlay-desc" id="bgDesc">Interactive 3D node mesh with pointer parallax and distance-weighted edges.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="reactbits-grid">
+          <!-- React Bits 1: Decrypted Text -->
+          <article class="card rb-card">
+            <div class="card-head">
+              <h3>Decrypted text</h3>
+              <span class="mono-tag">REACT BITS</span>
+            </div>
+            <div class="decrypt-box" id="decryptBox">
+              <p class="decrypt-line" id="decryptTarget" data-text="SHIP INTERFACES WITH REAL CRAFT">SHIP INTERFACES WITH REAL CRAFT</p>
+              <button class="action-btn ghost small" id="btnReplayDecrypt" type="button">Replay scramble</button>
+            </div>
+          </article>
+
+          <!-- React Bits 2: Spotlight Card -->
+          <article class="card rb-card spotlight-card" id="spotlightCard">
+            <div class="card-head">
+              <h3>Spotlight card</h3>
+              <span class="mono-tag">POINTER GLOW</span>
+            </div>
+            <p class="rb-body">Move your cursor over this card. A radial surface highlight and border sheen track your pointer in real time with zero layout reflow.</p>
+            <div class="rb-metrics">
+              <div><strong>60 fps</strong><span>GPU composited</span></div>
+              <div><strong>0 deps</strong><span>Pure CSS vars</span></div>
+            </div>
+          </article>
+
+          <!-- React Bits 3: 3D Tilt Foil Card -->
+          <article class="card rb-card tilt-host">
+            <div class="card-head">
+              <h3>3D tilted foil card</h3>
+              <span class="mono-tag">PERSPECTIVE</span>
+            </div>
+            <div class="tilt-card" id="tiltCard">
+              <div class="tilt-glare" id="tiltGlare"></div>
+              <span class="tilt-chip">MEMBER PASS 018</span>
+              <h4>Frontend Craft Pass</h4>
+              <p>Hover across the card to inspect specular sheen and damped 3D rotation.</p>
+            </div>
+          </article>
+
+          <!-- React Bits 4: Magnetic Dock -->
+          <article class="card rb-card dock-card">
+            <div class="card-head">
+              <h3>Magnetic dock</h3>
+              <span class="mono-tag">PROXIMITY SCALE</span>
+            </div>
+            <p class="rb-body">Glide across the dock icons to test smooth cosine proximity magnification.</p>
+            <div class="mag-dock" id="magDock" role="toolbar" aria-label="Magnetic dock demo">
+              <button class="dock-item" type="button" data-label="Kitchen">K</button>
+              <button class="dock-item" type="button" data-label="Vanta">V</button>
+              <button class="dock-item" type="button" data-label="Bits">R</button>
+              <button class="dock-item" type="button" data-label="Hue">H</button>
+              <button class="dock-item" type="button" data-label="Tokens">T</button>
+            </div>
+            <div class="dock-caption" id="dockCaption">Hover an icon</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 3: HUE & EXTRACT DESIGN.MD -->
+      <section class="panel" id="panel-hue" role="tabpanel">
+        <div class="panel-intro">
+          <div>
+            <h2>Hue &amp; Extract DESIGN.md studio</h2>
+            <p>Extract design tokens from any CSS snippet or tune a custom design language visually, then export a clean <code>DESIGN.md</code> for coding agents.</p>
+          </div>
+          <span class="badge">Inspired by Hue &amp; Extract DESIGN.md (DfF8VO_IUGR)</span>
+        </div>
+
+        <div class="hue-layout">
+          <div class="card hue-controls">
+            <div class="card-head">
+              <h3>Design DNA controls</h3>
+              <button class="action-btn ghost small" id="btnExtractSelf" type="button">Extract from this page</button>
+            </div>
+
+            <div class="preset-row">
+              <button class="chip-btn is-active" data-hue-preset="obsidian" type="button">Obsidian Studio</button>
+              <button class="chip-btn" data-hue-preset="editorial" type="button">Warm Editorial</button>
+              <button class="chip-btn" data-hue-preset="swiss" type="button">Swiss Grid</button>
+              <button class="chip-btn" data-hue-preset="forest" type="button">Botanical Ink</button>
+            </div>
+
+            <div class="token-form">
+              <label>
+                <span>System name</span>
+                <input id="hueName" type="text" value="Obsidian Studio" />
+              </label>
+              <div class="color-grid">
+                <label>
+                  <span>Background</span>
+                  <input id="hueBg" type="color" value="#0e1014" />
+                </label>
+                <label>
+                  <span>Surface</span>
+                  <input id="hueSurface" type="color" value="#171a21" />
+                </label>
+                <label>
+                  <span>Primary ink</span>
+                  <input id="hueText" type="color" value="#f3f4f6" />
+                </label>
+                <label>
+                  <span>Accent</span>
+                  <input id="hueAccent" type="color" value="#3b82f6" />
+                </label>
+              </div>
+              <div class="dual-select">
+                <label>
+                  <span>Display font</span>
+                  <select id="hueDisplayFont">
+                    <option value="Inter">Inter (Geometric Sans)</option>
+                    <option value="Instrument Serif">Instrument Serif (Editorial)</option>
+                    <option value="JetBrains Mono">JetBrains Mono (Technical)</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Corner radius</span>
+                  <select id="hueRadius">
+                    <option value="4px">Sharp (4px)</option>
+                    <option value="12px" selected>Balanced (12px)</option>
+                    <option value="20px">Soft (20px)</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                <span>Paste CSS variables or hex colors to extract</span>
+                <textarea id="cssExtractInput" rows="3" placeholder=":root { --bg: #faf7f2; --surface: #ffffff; --text: #1c1917; --accent: #c2410c; }"></textarea>
+              </label>
+              <button class="action-btn ghost small" id="btnParseCss" type="button">Parse pasted CSS</button>
+            </div>
+
+            <div class="live-preview-box" id="huePreview">
+              <div class="prev-kicker">LIVE TOKEN PREVIEW</div>
+              <h4 class="prev-title" id="prevTitle">Obsidian Studio</h4>
+              <p class="prev-copy">Interfaces stay calm when surfaces step cleanly and one accent carries action emphasis.</p>
+              <div class="prev-actions">
+                <span class="prev-btn-primary">Primary action</span>
+                <span class="prev-btn-ghost">Secondary</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hue-output">
+            <div class="card-head">
+              <h3>Generated DESIGN.md</h3>
+              <div class="out-actions">
+                <button class="action-btn ghost small" id="btnCopyDesignMd" type="button">Copy markdown</button>
+                <button class="action-btn primary small" id="btnDownloadDesignMd" type="button">Download DESIGN.md</button>
+              </div>
+            </div>
+            <pre class="md-output" id="designMdOutput"></pre>
+
+            <div class="ref-box">
+              <h4>Upstream tools from Item 18 saves</h4>
+              <ul>
+                <li><strong>Hue:</strong> <code>github.com/dominikmartn/hue</code> (design skill generator for Claude Code &amp; Codex)</li>
+                <li><strong>Extract DESIGN.md:</strong> <code>craftwork.design</code> / <code>create-design-md</code> (token extractor into DESIGN.md)</li>
+                <li><strong>Kitchen UI:</strong> Physical-object tactile components (cassette player, thermal receipt checkout, hold-to-delete)</li>
+                <li><strong>React Bits &amp; Vanta.js:</strong> <code>reactbits.dev</code> &amp; <code>github.com/tengbao/vanta</code> (animated React components &amp; WebGL backgrounds)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
