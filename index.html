@@ -37,207 +37,219 @@
       <section class="panel is-active" id="panel-kitchen" role="tabpanel">
         <div class="panel-intro">
           <div>
-            <h2>Physical-object components</h2>
-            <p>Tactile micro-interactions modeled after real hardware: turning cassette reels, a line-by-line thermal receipt printer, a hold-to-confirm safety switch, and a knurled aluminum rotary dial.</p>
+            <h2>Kitchen UI: copy-paste physical components</h2>
+            <p>Kitchen (<a class="inline-link" href="https://www.dqnamo.com/kitchen" target="_blank" rel="noopener">dqnamo.com/kitchen</a>) is a library of skeuomorphic UI blocks that behave like real objects. Every block below has a live <strong>Preview</strong> and copy-pasteable <strong>Code</strong> view.</p>
           </div>
-          <span class="badge">Inspired by Kitchen UI (DeO7DugISSR)</span>
+          <a class="badge badge-link" href="https://www.dqnamo.com/kitchen" target="_blank" rel="noopener">dqnamo.com/kitchen (DeO7DugISSR)</a>
         </div>
 
         <div class="kitchen-grid">
-          <!-- 1. CASSETTE DECK -->
-          <article class="card cassette-card">
+          <!-- 1. RECEIPT PRINTER CHECKOUT (matches reel frames 1, 6, 7) -->
+          <article class="card kitchen-block" data-block="receipt">
             <div class="card-head">
               <div>
-                <h3>Cassette deck</h3>
-                <p>Click Play, FF, REW, or Flip Side. Reels spin at tape speed with live Web Audio synth and LED VU meters.</p>
+                <h3>Receipt printer checkout</h3>
+                <p>Click Pay. The terminal processes payment and physically slides a crisp thermal receipt out of the bottom slot.</p>
               </div>
-              <span class="mono-tag" id="tapeCounter">00:00</span>
-            </div>
-
-            <div class="cassette-shell" id="cassetteShell" data-side="A">
-              <div class="screw tl"></div>
-              <div class="screw tr"></div>
-              <div class="screw bl"></div>
-              <div class="screw br"></div>
-
-              <div class="cassette-label">
-                <div class="label-top">
-                  <span class="label-brand">KITCHEN CHROME C-60</span>
-                  <span class="label-side" id="tapeSideBadge">SIDE A</span>
+              <div class="block-tools">
+                <div class="mode-pills" role="group" aria-label="View mode">
+                  <button class="mode-pill is-active" data-view="preview" type="button">Preview</button>
+                  <button class="mode-pill" data-view="code" type="button">Code</button>
                 </div>
-                <div class="label-title" id="tapeTrackTitle">01. Late Night Lo-Fi Study</div>
-                <div class="label-meta">
-                  <span>TYPE II CrO2</span>
-                  <span>70us EQ</span>
-                  <span>HIGH BIAS</span>
-                </div>
-              </div>
-
-              <div class="cassette-window">
-                <div class="reel-hub left-hub">
-                  <div class="tape-pack" id="leftPack"></div>
-                  <div class="reel-spinner" id="leftReel">
-                    <span></span><span></span><span></span>
-                  </div>
-                </div>
-                <div class="tape-bridge">
-                  <div class="tape-ribbon"></div>
-                  <div class="vu-strip" id="vuStrip" aria-label="Audio level meter">
-                    <span class="vu-seg"></span><span class="vu-seg"></span><span class="vu-seg"></span>
-                    <span class="vu-seg"></span><span class="vu-seg"></span><span class="vu-seg"></span>
-                    <span class="vu-seg"></span><span class="vu-seg"></span>
-                  </div>
-                </div>
-                <div class="reel-hub right-hub">
-                  <div class="tape-pack" id="rightPack"></div>
-                  <div class="reel-spinner" id="rightReel">
-                    <span></span><span></span><span></span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="cassette-footer">
-                <div class="guide-hole"></div>
-                <div class="capstan-slot"></div>
-                <div class="guide-hole"></div>
+                <button class="copy-mini" data-copy-block="receipt" type="button">Copy</button>
               </div>
             </div>
 
-            <div class="transport-bar">
-              <button class="mech-btn" id="btnRew" type="button" title="Rewind">REW</button>
-              <button class="mech-btn primary-mech" id="btnPlay" type="button" title="Play or pause">PLAY</button>
-              <button class="mech-btn" id="btnFf" type="button" title="Fast forward">FF</button>
-              <button class="mech-btn" id="btnStop" type="button" title="Stop">STOP</button>
-              <button class="mech-btn" id="btnFlip" type="button" title="Flip cassette side">FLIP A/B</button>
+            <div class="block-view is-active" data-pane="preview">
+              <div class="studio-stage light-stage">
+                <div class="terminal-wrap">
+                  <div class="pay-terminal">
+                    <div class="term-row">
+                      <div>
+                        <strong class="term-plan">Pro plan</strong>
+                        <span class="term-sub">Annual subscription</span>
+                      </div>
+                      <span class="term-price" id="termPrice">$230.40</span>
+                    </div>
+                    <div class="term-footer">
+                      <span class="term-status" id="termStatus">
+                        <span class="status-dot" id="termDot"></span>
+                        <span id="termStatusText">Ready to charge card **** 4242</span>
+                      </span>
+                      <div class="term-btns">
+                        <button class="term-pay-btn" id="btnPayPrint" type="button">Pay $230.40</button>
+                        <button class="term-reset-btn" id="btnTearReceipt" type="button" hidden>Tear off</button>
+                      </div>
+                    </div>
+                    <div class="term-slot-bar" aria-hidden="true"></div>
+                  </div>
+
+                  <div class="receipt-chute">
+                    <div class="receipt-paper is-hidden" id="receiptPaper" aria-live="polite">
+                      <div class="receipt-inner" id="receiptInner"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
+            <pre class="block-code" data-pane="code"></pre>
           </article>
 
-          <!-- 2. THERMAL RECEIPT CHECKOUT -->
-          <article class="card receipt-card">
+          <!-- 2. HOLD-TO-CONFIRM DELETE MODAL (matches reel frames 4, 5) -->
+          <article class="card kitchen-block" data-block="hold">
             <div class="card-head">
               <div>
-                <h3>Thermal receipt checkout</h3>
-                <p>Adjust quantities, pay, and watch the printer feed out an itemized receipt line-by-line. Click tear off when done.</p>
+                <h3>Hold to confirm delete</h3>
+                <p>Prevents accidental clicks. Press and hold the red button for 1.6s to fill the bar and confirm deletion; release early to cancel.</p>
               </div>
-              <span class="mono-tag" id="orderStatus">READY</span>
+              <div class="block-tools">
+                <div class="mode-pills" role="group" aria-label="View mode">
+                  <button class="mode-pill is-active" data-view="preview" type="button">Preview</button>
+                  <button class="mode-pill" data-view="code" type="button">Code</button>
+                </div>
+                <button class="copy-mini" data-copy-block="hold" type="button">Copy</button>
+              </div>
             </div>
 
-            <div class="checkout-layout">
-              <div class="cart-pane">
-                <ul class="cart-list" id="cartList">
-                  <li data-id="espresso" data-price="4.50">
-                    <div>
-                      <strong>Double Espresso</strong>
-                      <span class="item-price">$4.50</span>
-                    </div>
-                    <div class="qty-ctrl">
-                      <button type="button" class="qty-btn" data-delta="-1">-</button>
-                      <span class="qty-val">2</span>
-                      <button type="button" class="qty-btn" data-delta="1">+</button>
-                    </div>
-                  </li>
-                  <li data-id="croissant" data-price="5.25">
-                    <div>
-                      <strong>Almond Croissant</strong>
-                      <span class="item-price">$5.25</span>
-                    </div>
-                    <div class="qty-ctrl">
-                      <button type="button" class="qty-btn" data-delta="-1">-</button>
-                      <span class="qty-val">1</span>
-                      <button type="button" class="qty-btn" data-delta="1">+</button>
-                    </div>
-                  </li>
-                  <li data-id="matcha" data-price="6.00">
-                    <div>
-                      <strong>Iced Uji Matcha</strong>
-                      <span class="item-price">$6.00</span>
-                    </div>
-                    <div class="qty-ctrl">
-                      <button type="button" class="qty-btn" data-delta="-1">-</button>
-                      <span class="qty-val">1</span>
-                      <button type="button" class="qty-btn" data-delta="1">+</button>
-                    </div>
-                  </li>
-                </ul>
-
-                <div class="cart-total-row">
-                  <span>Total (incl. 8% tax)</span>
-                  <strong id="cartTotal">$21.87</strong>
-                </div>
-
-                <div class="checkout-actions">
-                  <button class="action-btn primary" id="btnPayPrint" type="button">Pay &amp; print receipt</button>
-                  <button class="action-btn ghost" id="btnTearReceipt" type="button" disabled>Tear off</button>
-                </div>
-              </div>
-
-              <div class="printer-pane">
-                <div class="printer-slot">
-                  <span class="slot-led" id="printerLed"></span>
-                  <span class="slot-label">EPSON-T88 THERMAL</span>
-                </div>
-                <div class="receipt-chute">
-                  <div class="receipt-paper" id="receiptPaper" aria-live="polite">
-                    <div class="receipt-inner" id="receiptInner">
-                      <p class="receipt-placeholder">Press "Pay &amp; print receipt" to feed thermal paper.</p>
-                    </div>
+            <div class="block-view is-active" data-pane="preview">
+              <div class="studio-stage light-stage">
+                <div class="confirm-modal" id="confirmModal">
+                  <div class="modal-copy">
+                    <h4 id="modalTitle">Delete this project?</h4>
+                    <p id="modalDesc">This permanently removes the project and everything stored inside it.</p>
+                  </div>
+                  <div class="modal-actions">
+                    <button class="modal-cancel" id="btnCancelDelete" type="button">Cancel</button>
+                    <button class="hold-btn" id="holdDeleteBtn" type="button">
+                      <span class="hold-fill" id="holdFill"></span>
+                      <span class="hold-label" id="holdLabel">Hold to delete</span>
+                    </button>
+                  </div>
+                  <div class="modal-foot">
+                    <span class="mono-note" id="deleteState">HOLD 1.6S TO CONFIRM</span>
+                    <button class="link-reset" id="btnRestoreFile" type="button" hidden>Restore project</button>
                   </div>
                 </div>
               </div>
             </div>
+            <pre class="block-code" data-pane="code"></pre>
           </article>
 
-          <!-- 3. HOLD-TO-DELETE SAFETY SWITCH -->
-          <article class="card safety-card">
+          <!-- 3. CASSETTE AUDIO PLAYER (matches reel frame 2 & transcript) -->
+          <article class="card kitchen-block" data-block="cassette">
             <div class="card-head">
               <div>
-                <h3>Hold-to-confirm delete</h3>
-                <p>Prevents accidental destructive clicks. Press and hold for 1.6 seconds to arm and trigger; release early to cancel safely.</p>
+                <h3>Cassette audio player</h3>
+                <p>Physical tape deck with spinning dual reels, shifting spool size, LED VU meter, Side A/B flip, and live Web Audio synth.</p>
               </div>
-              <span class="mono-tag" id="deleteState">ARMED</span>
+              <div class="block-tools">
+                <span class="mono-tag" id="tapeCounter">00:12</span>
+                <div class="mode-pills" role="group" aria-label="View mode">
+                  <button class="mode-pill is-active" data-view="preview" type="button">Preview</button>
+                  <button class="mode-pill" data-view="code" type="button">Code</button>
+                </div>
+                <button class="copy-mini" data-copy-block="cassette" type="button">Copy</button>
+              </div>
             </div>
 
-            <div class="safety-stage">
-              <div class="target-file" id="targetFileCard">
-                <div class="file-icon">DB</div>
-                <div>
-                  <strong id="targetFileName">staging-snapshot-2026-12.sql</strong>
-                  <span id="targetFileMeta">418 MB · 14 tables · last backup 2h ago</span>
+            <div class="block-view is-active" data-pane="preview">
+              <div class="cassette-shell" id="cassetteShell" data-side="A">
+                <div class="screw tl"></div>
+                <div class="screw tr"></div>
+                <div class="screw bl"></div>
+                <div class="screw br"></div>
+
+                <div class="cassette-label">
+                  <div class="label-top">
+                    <span class="label-brand">KITCHEN CHROME C-60</span>
+                    <span class="label-side" id="tapeSideBadge">SIDE A</span>
+                  </div>
+                  <div class="label-title" id="tapeTrackTitle">01. Late Night Lo-Fi Study</div>
+                  <div class="label-meta">
+                    <span>TYPE II CrO2</span>
+                    <span>70us EQ</span>
+                    <span>HIGH BIAS</span>
+                  </div>
+                </div>
+
+                <div class="cassette-window">
+                  <div class="reel-hub left-hub">
+                    <div class="tape-pack" id="leftPack"></div>
+                    <div class="reel-spinner" id="leftReel">
+                      <span></span><span></span><span></span>
+                    </div>
+                  </div>
+                  <div class="tape-bridge">
+                    <div class="tape-ribbon"></div>
+                    <div class="vu-strip" id="vuStrip" aria-label="Audio level meter">
+                      <span class="vu-seg"></span><span class="vu-seg"></span><span class="vu-seg"></span>
+                      <span class="vu-seg"></span><span class="vu-seg"></span><span class="vu-seg"></span>
+                      <span class="vu-seg"></span><span class="vu-seg"></span>
+                    </div>
+                  </div>
+                  <div class="reel-hub right-hub">
+                    <div class="tape-pack" id="rightPack"></div>
+                    <div class="reel-spinner" id="rightReel">
+                      <span></span><span></span><span></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="cassette-footer">
+                  <div class="guide-hole"></div>
+                  <div class="capstan-slot"></div>
+                  <div class="guide-hole"></div>
                 </div>
               </div>
 
-              <div class="hold-wrap">
-                <button class="hold-btn" id="holdDeleteBtn" type="button">
-                  <span class="hold-fill" id="holdFill"></span>
-                  <span class="hold-label" id="holdLabel">Hold 1.6s to delete snapshot</span>
-                </button>
-                <button class="action-btn ghost" id="btnRestoreFile" type="button" hidden>Restore snapshot</button>
+              <div class="transport-bar">
+                <button class="mech-btn" id="btnRew" type="button" title="Rewind">REW</button>
+                <button class="mech-btn primary-mech" id="btnPlay" type="button" title="Play or pause">PLAY</button>
+                <button class="mech-btn" id="btnFf" type="button" title="Fast forward">FF</button>
+                <button class="mech-btn" id="btnStop" type="button" title="Stop">STOP</button>
+                <button class="mech-btn" id="btnFlip" type="button" title="Flip cassette side">FLIP A/B</button>
               </div>
             </div>
+            <pre class="block-code" data-pane="code"></pre>
           </article>
 
-          <!-- 4. KNURLED ROTARY DETENT DIAL -->
-          <article class="card dial-card">
+          <!-- 4. MAGNETIC DROP ZONE (matches reel frames 2 & 8) -->
+          <article class="card kitchen-block" data-block="dropzone">
             <div class="card-head">
               <div>
-                <h3>Rotary detent dimmer</h3>
-                <p>Drag up/down or use arrow keys on the machined knob. Each 10% step clicks with a mechanical detent and adjusts master synth volume.</p>
+                <h3>Magnetic drop zone</h3>
+                <p>Click a sample file or drop any file onto the folder. Cards snap magnetically into a fanned physical stack.</p>
               </div>
-              <span class="mono-tag" id="dialReadout">70%</span>
+              <div class="block-tools">
+                <div class="mode-pills" role="group" aria-label="View mode">
+                  <button class="mode-pill is-active" data-view="preview" type="button">Preview</button>
+                  <button class="mode-pill" data-view="code" type="button">Code</button>
+                </div>
+                <button class="copy-mini" data-copy-block="dropzone" type="button">Copy</button>
+              </div>
             </div>
 
-            <div class="dial-stage">
-              <div class="dial-ring" id="dialRing" role="slider" tabindex="0" aria-label="Master volume dial" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70">
-                <div class="dial-ticks" id="dialTicks"></div>
-                <div class="dial-knob" id="dialKnob">
-                  <span class="dial-notch"></span>
+            <div class="block-view is-active" data-pane="preview">
+              <div class="studio-stage light-stage">
+                <div class="dropzone-box" id="magneticDropzone">
+                  <div class="folder-stack" id="folderStack">
+                    <div class="folder-back"></div>
+                    <div class="folder-files" id="folderFiles"></div>
+                    <div class="folder-front">
+                      <span id="folderCount">0 files</span>
+                    </div>
+                  </div>
+                  <p class="drop-hint">Drop files here or click a sample below to snap it in</p>
+                  <div class="sample-chips">
+                    <button class="sample-chip" data-fname="DESIGN.md" data-fkind="MD" type="button">+ DESIGN.md</button>
+                    <button class="sample-chip" data-fname="hero.glb" data-fkind="3D" type="button">+ hero.glb</button>
+                    <button class="sample-chip" data-fname="receipt.tsx" data-fkind="TSX" type="button">+ receipt.tsx</button>
+                    <button class="sample-chip clear-chip" id="btnClearDrop" type="button">Clear</button>
+                  </div>
                 </div>
               </div>
-              <div class="dial-meta">
-                <span>Master output</span>
-                <strong id="dialDb">-3.1 dB</strong>
-              </div>
             </div>
+            <pre class="block-code" data-pane="code"></pre>
           </article>
         </div>
       </section>

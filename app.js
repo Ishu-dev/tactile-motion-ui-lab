@@ -280,140 +280,194 @@ function updateCassette(dt, nowMs) {
 }
 
 /* ============================================================================
-   4. KITCHEN UI: THERMAL RECEIPT CHECKOUT
+   4. KITCHEN UI: PREVIEW / CODE SWITCHER + COPYABLE SNIPPETS
    ============================================================================ */
-const cartRows = Array.from(document.querySelectorAll('#cartList li'));
-const cartTotalEl = document.getElementById('cartTotal');
+const KITCHEN_SNIPPETS = {
+  receipt: `// ReceiptPrinter.tsx (Kitchen UI pattern)
+export function ReceiptCheckout({ total = 230.4 }) {
+  const [status, setStatus] = useState<'idle'|'processing'|'done'>('idle');
+  async function handlePay() {
+    setStatus('processing');
+    await new Promise(r => setTimeout(r, 700));
+    setStatus('done'); // triggers CSS translateY(0) slide-out from slot
+  }
+  return (
+    <div className="pay-terminal">
+      <button onClick={handlePay}>Pay \${total.toFixed(2)}</button>
+      <div className={\`receipt-paper \${status === 'done' ? 'open' : 'hidden'}\`}>
+        <strong>TOTAL PAID: \${total.toFixed(2)}</strong>
+      </div>
+    </div>
+  );
+}`,
+  hold: `// HoldToConfirm.tsx (Kitchen UI pattern)
+export function HoldToDelete({ ms = 1600, onConfirm }) {
+  const [pct, setPct] = useState(0);
+  const raf = useRef<number>();
+  const start = () => {
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / ms);
+      setPct(p * 100);
+      if (p >= 1) onConfirm();
+      else raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+  };
+  const cancel = () => { cancelAnimationFrame(raf.current!); setPct(0); };
+  return (
+    <button onPointerDown={start} onPointerUp={cancel} onPointerLeave={cancel}>
+      <span style={{ width: \`\${pct}%\` }} className="fill" />
+      <span>Hold to delete</span>
+    </button>
+  );
+}`,
+  cassette: `// CassettePlayer.tsx (Kitchen UI pattern)
+// Reels rotate continuously at play (1x) or FF/REW (7x) while
+// leftPack shrinks and rightPack grows proportionally to elapsed time.
+const ratio = seconds / maxSeconds;
+leftReel.style.transform = \`rotate(\${angle}deg)\`;
+rightReel.style.transform = \`rotate(\${angle * 1.12}deg)\`;
+leftPack.style.transform = \`scale(\${0.98 - ratio * 0.34})\`;
+rightPack.style.transform = \`scale(\${0.64 + ratio * 0.34})\`;`,
+  dropzone: `// MagneticDropZone.tsx (Kitchen UI pattern)
+// Each dropped file snaps into a fanned physical stack inside the folder:
+files.forEach((file, i) => {
+  const angle = (i - (files.length - 1) / 2) * 8;
+  const lift = 10 + i * 7;
+  sheetEl.style.transform = \`translateY(-\${lift}px) rotate(\${angle}deg)\`;
+});`,
+};
+
+document.querySelectorAll('.kitchen-block').forEach((card) => {
+  const key = card.dataset.block;
+  const codeEl = card.querySelector('.block-code');
+  const previewEl = card.querySelector('.block-view');
+  if (codeEl && KITCHEN_SNIPPETS[key]) {
+    codeEl.textContent = KITCHEN_SNIPPETS[key];
+  }
+  card.querySelectorAll('.mode-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const mode = pill.dataset.view;
+      card.querySelectorAll('.mode-pill').forEach((p) => p.classList.toggle('is-active', p === pill));
+      previewEl.classList.toggle('is-active', mode === 'preview');
+      codeEl.classList.toggle('is-active', mode === 'code');
+      audio.click(620, 0.018);
+    });
+  });
+  const copyBtn = card.querySelector('.copy-mini');
+  copyBtn?.addEventListener('click', () => {
+    navigator.clipboard?.writeText(KITCHEN_SNIPPETS[key] || '').catch(() => {});
+    audio.click(760, 0.02);
+    showToast(`Copied ${key} component snippet`);
+  });
+});
+
+/* ============================================================================
+   5. KITCHEN UI: RECEIPT PRINTER CHECKOUT (DQNAMO TERMINAL)
+   ============================================================================ */
 const btnPayPrint = document.getElementById('btnPayPrint');
 const btnTearReceipt = document.getElementById('btnTearReceipt');
 const receiptPaper = document.getElementById('receiptPaper');
 const receiptInner = document.getElementById('receiptInner');
-const printerLed = document.getElementById('printerLed');
-const orderStatus = document.getElementById('orderStatus');
+const termDot = document.getElementById('termDot');
+const termStatusText = document.getElementById('termStatusText');
 let orderSeq = 1042;
 let printing = false;
 
-function getCartSnapshot() {
-  let subtotal = 0;
-  const items = [];
-  cartRows.forEach((row) => {
-    const qty = Number(row.querySelector('.qty-val').textContent);
-    const price = Number(row.dataset.price);
-    const name = row.querySelector('strong').textContent;
-    if (qty > 0) {
-      subtotal += qty * price;
-      items.push({ name, qty, lineTotal: qty * price });
-    }
-  });
-  const tax = subtotal * 0.08;
-  return { items, subtotal, tax, total: subtotal + tax };
-}
-
-function updateCartTotal() {
-  const { total, items } = getCartSnapshot();
-  cartTotalEl.textContent = `$${total.toFixed(2)}`;
-  btnPayPrint.disabled = items.length === 0 || printing;
-}
-
-cartRows.forEach((row) => {
-  row.querySelectorAll('.qty-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const valEl = row.querySelector('.qty-val');
-      const next = Math.max(0, Math.min(9, Number(valEl.textContent) + Number(btn.dataset.delta)));
-      valEl.textContent = String(next);
-      audio.click(580, 0.018);
-      updateCartTotal();
-    });
-  });
-});
-
 btnPayPrint.addEventListener('click', () => {
   if (printing) return;
-  const snap = getCartSnapshot();
-  if (!snap.items.length) return;
-
   printing = true;
   btnPayPrint.disabled = true;
-  btnTearReceipt.disabled = true;
+  btnPayPrint.textContent = 'Processing...';
+  btnTearReceipt.hidden = true;
+  termDot.className = 'status-dot processing';
+  termStatusText.textContent = 'Processing your order...';
   receiptPaper.classList.remove('is-torn');
+  receiptPaper.classList.add('is-hidden');
   receiptInner.innerHTML = '';
-  printerLed.classList.add('printing');
-  orderStatus.textContent = 'PRINTING';
-  orderSeq += 1;
+  audio.click(540, 0.025);
 
-  const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const lines = [
-    { type: 'center', html: '<strong>KITCHEN COFFEE LAB</strong>' },
-    { type: 'center', html: `ORDER #${orderSeq} · ${stamp}` },
-    { type: 'rule' },
-    ...snap.items.map((it) => ({
-      type: 'row',
-      left: `${it.qty}x ${it.name}`,
-      right: `$${it.lineTotal.toFixed(2)}`,
-    })),
-    { type: 'rule' },
-    { type: 'row', left: 'Subtotal', right: `$${snap.subtotal.toFixed(2)}` },
-    { type: 'row', left: 'Tax (8%)', right: `$${snap.tax.toFixed(2)}` },
-    { type: 'row', left: '<strong>TOTAL PAID</strong>', right: `<strong>$${snap.total.toFixed(2)}</strong>` },
-    { type: 'rule' },
-    { type: 'center', html: 'CARD **** 4242 · APPROVED' },
-    { type: 'barcode' },
-  ];
+  setTimeout(() => {
+    orderSeq += 1;
+    termDot.className = 'status-dot done';
+    termStatusText.textContent = 'Order complete';
+    btnPayPrint.textContent = 'Paid';
+    receiptPaper.classList.remove('is-hidden');
 
-  lines.forEach((entry, idx) => {
-    setTimeout(() => {
-      audio.printerStep();
-      let el;
-      if (entry.type === 'rule') {
-        el = document.createElement('div');
-        el.className = 'r-rule';
-      } else if (entry.type === 'barcode') {
-        el = document.createElement('div');
-        el.className = 'r-barcode';
-      } else if (entry.type === 'center') {
-        el = document.createElement('div');
-        el.className = 'r-center';
-        el.innerHTML = entry.html;
-      } else {
-        el = document.createElement('div');
-        el.className = 'r-line';
-        el.innerHTML = `<span>${entry.left}</span><span>${entry.right}</span>`;
-      }
-      receiptInner.appendChild(el);
+    const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const lines = [
+      { type: 'mark' },
+      { type: 'row', left: 'PRO PLAN (ANNUAL)', right: '$213.33' },
+      { type: 'row', left: 'VAT / TAX (8%)', right: '$17.07' },
+      { type: 'rule' },
+      { type: 'row', left: '<strong>TOTAL PAID</strong>', right: '<strong>$230.40</strong>' },
+      { type: 'rule' },
+      { type: 'center', html: `ORDER #${orderSeq} · ${stamp}` },
+      { type: 'center', html: 'CARD **** 4242 · APPROVED' },
+      { type: 'barcode' },
+    ];
 
-      if (idx === lines.length - 1) {
-        printing = false;
-        printerLed.classList.remove('printing');
-        orderStatus.textContent = 'PRINTED';
-        btnTearReceipt.disabled = false;
-        updateCartTotal();
-      }
-    }, idx * 105);
-  });
+    lines.forEach((entry, idx) => {
+      setTimeout(() => {
+        audio.printerStep();
+        let el;
+        if (entry.type === 'mark') {
+          el = document.createElement('div');
+          el.className = 'r-mark';
+          el.textContent = 'K';
+        } else if (entry.type === 'rule') {
+          el = document.createElement('div');
+          el.className = 'r-rule';
+        } else if (entry.type === 'barcode') {
+          el = document.createElement('div');
+          el.className = 'r-barcode';
+        } else if (entry.type === 'center') {
+          el = document.createElement('div');
+          el.className = 'r-center';
+          el.innerHTML = entry.html;
+        } else {
+          el = document.createElement('div');
+          el.className = 'r-line';
+          el.innerHTML = `<span>${entry.left}</span><span>${entry.right}</span>`;
+        }
+        receiptInner.appendChild(el);
+
+        if (idx === lines.length - 1) {
+          printing = false;
+          btnTearReceipt.hidden = false;
+        }
+      }, idx * 85);
+    });
+  }, 560);
 });
 
 btnTearReceipt.addEventListener('click', () => {
   audio.click(340, 0.05);
   receiptPaper.classList.add('is-torn');
-  btnTearReceipt.disabled = true;
-  orderStatus.textContent = 'READY';
+  btnTearReceipt.hidden = true;
   setTimeout(() => {
-    receiptInner.innerHTML = '<p class="receipt-placeholder">Receipt torn off. Ready for next order.</p>';
     receiptPaper.classList.remove('is-torn');
-  }, 380);
+    receiptPaper.classList.add('is-hidden');
+    receiptInner.innerHTML = '';
+    termDot.className = 'status-dot';
+    termStatusText.textContent = 'Ready to charge card **** 4242';
+    btnPayPrint.disabled = false;
+    btnPayPrint.textContent = 'Pay $230.40';
+  }, 360);
 });
 
-updateCartTotal();
-
 /* ============================================================================
-   5. KITCHEN UI: HOLD-TO-CONFIRM DELETE
+   6. KITCHEN UI: HOLD-TO-CONFIRM DELETE MODAL
    ============================================================================ */
 const holdBtn = document.getElementById('holdDeleteBtn');
 const holdFill = document.getElementById('holdFill');
 const holdLabel = document.getElementById('holdLabel');
 const deleteState = document.getElementById('deleteState');
-const targetFileCard = document.getElementById('targetFileCard');
+const modalTitle = document.getElementById('modalTitle');
+const modalDesc = document.getElementById('modalDesc');
 const btnRestoreFile = document.getElementById('btnRestoreFile');
+const btnCancelDelete = document.getElementById('btnCancelDelete');
 
 let holdStart = 0;
 let holdRaf = null;
@@ -426,26 +480,27 @@ function cancelHold() {
   holdBtn.classList.remove('is-shaking');
   if (!isDeleted) {
     holdFill.style.width = '0%';
-    holdLabel.textContent = 'Hold 1.6s to delete snapshot';
-    deleteState.textContent = 'ARMED';
+    holdLabel.textContent = 'Hold to delete';
+    deleteState.textContent = 'HOLD 1.6S TO CONFIRM';
   }
 }
 
 function tickHold(ts) {
   const pct = Math.min(1, (ts - holdStart) / HOLD_DURATION);
   holdFill.style.width = `${(pct * 100).toFixed(1)}%`;
-  deleteState.textContent = `${Math.round(pct * 100)}%`;
+  deleteState.textContent = `CONFIRMING ${Math.round(pct * 100)}%`;
   if (pct > 0.65) holdBtn.classList.add('is-shaking');
   if (pct >= 1) {
     isDeleted = true;
     holdBtn.classList.remove('is-shaking');
     holdBtn.disabled = true;
-    holdLabel.textContent = 'Snapshot deleted';
-    deleteState.textContent = 'DELETED';
-    targetFileCard.classList.add('is-deleted');
+    holdLabel.textContent = 'Deleted';
+    deleteState.textContent = 'PROJECT REMOVED';
+    modalTitle.textContent = 'Project deleted';
+    modalDesc.textContent = 'All files, environments, and snapshots were permanently removed.';
     btnRestoreFile.hidden = false;
     audio.click(220, 0.08);
-    showToast('Snapshot deleted after full 1.6s hold');
+    showToast('Confirmed deletion after full 1.6s hold');
     return;
   }
   holdRaf = requestAnimationFrame(tickHold);
@@ -456,7 +511,7 @@ function startHold(e) {
   e.preventDefault();
   audio.click(480, 0.025);
   holdStart = performance.now();
-  holdLabel.textContent = 'Keep holding to confirm...';
+  holdLabel.textContent = 'Keep holding...';
   holdRaf = requestAnimationFrame(tickHold);
 }
 
@@ -465,92 +520,87 @@ holdBtn.addEventListener('pointerup', cancelHold);
 holdBtn.addEventListener('pointerleave', cancelHold);
 holdBtn.addEventListener('pointercancel', cancelHold);
 
+btnCancelDelete.addEventListener('click', () => {
+  audio.click(640, 0.02);
+  showToast('Cancelled safely');
+});
+
 btnRestoreFile.addEventListener('click', () => {
   isDeleted = false;
   holdBtn.disabled = false;
   holdFill.style.width = '0%';
-  holdLabel.textContent = 'Hold 1.6s to delete snapshot';
-  deleteState.textContent = 'ARMED';
-  targetFileCard.classList.remove('is-deleted');
+  holdLabel.textContent = 'Hold to delete';
+  deleteState.textContent = 'HOLD 1.6S TO CONFIRM';
+  modalTitle.textContent = 'Delete this project?';
+  modalDesc.textContent = 'This permanently removes the project and everything stored inside it.';
   btnRestoreFile.hidden = true;
   audio.click(720, 0.025);
 });
 
 /* ============================================================================
-   6. KITCHEN UI: ROTARY DETENT DIAL
+   7. KITCHEN UI: MAGNETIC DROP ZONE
    ============================================================================ */
-const dialRing = document.getElementById('dialRing');
-const dialKnob = document.getElementById('dialKnob');
-const dialTicks = document.getElementById('dialTicks');
-const dialReadout = document.getElementById('dialReadout');
-const dialDb = document.getElementById('dialDb');
+const dropzone = document.getElementById('magneticDropzone');
+const folderFiles = document.getElementById('folderFiles');
+const folderCount = document.getElementById('folderCount');
+const droppedItems = [];
 
-const TICK_COUNT = 21;
-const tickEls = [];
-for (let i = 0; i < TICK_COUNT; i++) {
-  const t = document.createElement('span');
-  t.className = 'dial-tick';
-  const deg = -135 + (i / (TICK_COUNT - 1)) * 270;
-  t.style.transform = `translateX(-50%) rotate(${deg}deg)`;
-  dialTicks.appendChild(t);
-  tickEls.push(t);
+function renderFolderStack() {
+  folderFiles.innerHTML = '';
+  const visible = droppedItems.slice(-4);
+  visible.forEach((item, i) => {
+    const sheet = document.createElement('div');
+    sheet.className = 'dropped-sheet';
+    sheet.innerHTML = `<b>${item.kind}</b>${item.name}`;
+    const angle = (i - (visible.length - 1) / 2) * 8;
+    const lift = 10 + i * 7;
+    sheet.style.transform = `translateY(-${lift}px) rotate(${angle}deg)`;
+    folderFiles.appendChild(sheet);
+  });
+  folderCount.textContent = `${droppedItems.length} ${droppedItems.length === 1 ? 'file' : 'files'}`;
 }
 
-let dialValue = 70;
-let lastDetent = 7;
-
-function renderDial(val, withClick = false) {
-  dialValue = Math.max(0, Math.min(100, Math.round(val)));
-  const deg = -135 + (dialValue / 100) * 270;
-  dialKnob.style.transform = `rotate(${deg}deg)`;
-  dialReadout.textContent = `${dialValue}%`;
-  dialRing.setAttribute('aria-valuenow', String(dialValue));
-  const db = dialValue === 0 ? '-inf dB' : `${(20 * Math.log10(dialValue / 100)).toFixed(1)} dB`;
-  dialDb.textContent = db;
-  audio.setVolume(dialValue / 100);
-
-  const litCount = Math.round((dialValue / 100) * TICK_COUNT);
-  tickEls.forEach((el, idx) => el.classList.toggle('is-lit', idx < litCount));
-
-  const detent = Math.floor(dialValue / 10);
-  if (withClick && detent !== lastDetent) {
-    lastDetent = detent;
-    audio.click(520 + detent * 26, 0.015);
-  }
+function addDroppedFile(name, kind) {
+  droppedItems.push({ name, kind });
+  audio.click(680 + droppedItems.length * 30, 0.02);
+  renderFolderStack();
 }
 
-let draggingDial = false;
-let dialStartY = 0;
-let dialStartVal = 70;
-
-dialRing.addEventListener('pointerdown', (e) => {
-  draggingDial = true;
-  dialStartY = e.clientY;
-  dialStartVal = dialValue;
-  dialRing.setPointerCapture(e.pointerId);
+document.querySelectorAll('.sample-chip[data-fname]').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    addDroppedFile(chip.dataset.fname, chip.dataset.fkind);
+  });
 });
 
-dialRing.addEventListener('pointermove', (e) => {
-  if (!draggingDial) return;
-  const dy = dialStartY - e.clientY;
-  renderDial(dialStartVal + dy * 0.65, true);
+document.getElementById('btnClearDrop').addEventListener('click', () => {
+  droppedItems.length = 0;
+  audio.click(400, 0.025);
+  renderFolderStack();
 });
 
-dialRing.addEventListener('pointerup', () => {
-  draggingDial = false;
+dropzone.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  dropzone.classList.add('is-over');
 });
-
-dialRing.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
-    e.preventDefault();
-    renderDial(dialValue + 10, true);
-  } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
-    e.preventDefault();
-    renderDial(dialValue - 10, true);
+dropzone.addEventListener('dragleave', () => {
+  dropzone.classList.remove('is-over');
+});
+dropzone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropzone.classList.remove('is-over');
+  const files = Array.from(e.dataTransfer?.files || []);
+  if (files.length === 0) {
+    addDroppedFile('dropped-file.txt', 'TXT');
+    return;
   }
+  files.forEach((f) => {
+    const ext = (f.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
+    addDroppedFile(f.name.slice(0, 14), ext);
+  });
 });
 
-renderDial(70, false);
+// Pre-seed 1 file so the fanned physical folder effect is immediately clear
+addDroppedFile('kitchen-ui.tsx', 'TSX');
 
 /* ============================================================================
    7. VANTA & REACT BITS WEBGL STUDIO (THREE.JS r169)
